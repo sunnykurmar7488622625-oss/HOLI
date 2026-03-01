@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holi Cinematic</title>
+
+    <style>  
+        /* ===== Background ===== */
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: black;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        /* rotating glow background */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle, #ff008055, transparent 40%),
+                radial-gradient(circle, #00ffd555, transparent 40%),
+                radial-gradient(circle, #ffff0055, transparent 40%);
+            animation: bgRotate 18s linear infinite;
+        }
+
+        @keyframes bgRotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== Card ===== */
+        .card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 45px 70px;
+            border-radius: 25px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(255, 255, 255, 0.3);
+            animation: float 4s ease-in-out infinite;
+            max-width: 600px;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 38px;
+            text-shadow: 0 0 15px white;
+        }
+
+        /* ===== Lyrics Style ===== */
+        .song {
+            margin-top: 18px;
+            font-size: 15px;
+            line-height: 1.7;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+            min-height: 150px;
+        }
+
+        /* ===== Mouse Particles ===== */
+        .particle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: explode 1.5s forwards;
+        }
+
+        @keyframes explode {
+            to {
+                transform: translate(var(--x), var(--y));
+                opacity: 0;
+                scale: 0.2;
+            }
+        }
+
+        /* Falling colors */
+        .drop {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            from {
+                transform: translateY(-10vh);
+            }
+
+            to {
+                transform: translateY(110vh);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h1>🌈 Happy Holi 💖</h1>
+
+        <p id="lyrics" class="song"></p>
+
+    </div>
+
+    <script>
+
+        /* ===== COLORS ===== */
+        const colors = [
+            "#ff0080", "#ff7b00", "#ffff00",
+            "#00ffd5", "#009efd", "#7928ca"
+        ];
+
+        /* ===== Mouse Explosion ===== */
+        document.addEventListener("mousemove", (e) => {
+            createBurst(e.clientX, e.clientY);
+        });
+
+        /* Auto explosion (mobile) */
+        setInterval(() => {
+            createBurst(
+                Math.random() * window.innerWidth,
+                Math.random() * window.innerHeight
+            );
+        }, 700);
+
+        function createBurst(x, y) {
+
+            for (let i = 0; i < 8; i++) {
+
+                const p = document.createElement("div");
+                p.className = "particle";
+
+                p.style.left = x + "px";
+                p.style.top = y + "px";
+
+                p.style.background =
+                    colors[Math.floor(Math.random() * colors.length)];
+
+                p.style.setProperty("--x", (Math.random() - 0.5) * 160 + "px");
+                p.style.setProperty("--y", (Math.random() - 0.5) * 160 + "px");
+
+                document.body.appendChild(p);
+
+                setTimeout(() => p.remove(), 1500);
+            }
+        }
+
+        /* ===== Falling Holi Colors ===== */
+        setInterval(() => {
+
+            const d = document.createElement("div");
+            d.className = "drop";
+
+            d.style.left = Math.random() * 100 + "vw";
+            d.style.width = d.style.height =
+                Math.random() * 12 + 6 + "px";
+
+            d.style.background =
+                colors[Math.floor(Math.random() * colors.length)];
+
+            d.style.animationDuration =
+                (Math.random() * 4 + 4) + "s";
+
+            document.body.appendChild(d);
+
+            setTimeout(() => d.remove(), 8000);
+
+        }, 300);
+
+
+        /* ===== Lyrics Typing Animation ===== */ 
+
+        const lines = [
+            "Prem ke sare mantr ratte ke, tyhari khoj mai dhar dhar bhatke,",
+            "kholte de raadhe pat guhuntke sara sara, log bataye jamuna taat ke,",
+            "roop hai tera sabke hatke sara, jo dekhe wo raasta bhatke sara ra,",
+            "sara raa raaaaaaaaa holi birjma tujhse hai rangoli birjama,",
+            "tu meri hum choli birjma tujhe se hai rangoli birjama."
+        ];
+
+        let lineIndex = 0;
+        let charIndex = 0;
+
+        const lyricsElement = document.getElementById("lyrics");
+
+        function typeLine() {
+
+            if (lineIndex < lines.length) {
+
+                if (charIndex < lines[lineIndex].length) {
+                    lyricsElement.innerHTML +=
+                        lines[lineIndex].charAt(charIndex);
+                    charIndex++;
+                    setTimeout(typeLine, 40);
+                }
+                else {
+                    lyricsElement.innerHTML += "<br><br>";
+                    lineIndex++;
+                    charIndex = 0;
+                    setTimeout(typeLine, 700);
+                }
+            }
+
+        }
+
+        typeLine();
+
+    </script>
+
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
